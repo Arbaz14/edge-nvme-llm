@@ -5,20 +5,19 @@ title: "Breaking the Consumer Memory Wall: Empirical Evaluation of Unbuffered NV
 authors:
   - family-names: Khan
     given-names: Arbaz
-version: 1.1.0
+version: 1.2.0
 date-released: 2026-12-21
 license: MIT
 repository-code: "https://github.com/Arbaz14/edge-nvme-llm"
 url: "https://github.com/Arbaz14/edge-nvme-llm"
 abstract: >-
-  Seven-stage empirical technical report (v1.1) on an NVIDIA GeForce RTX 5050
+  Seven-stage empirical technical report (v1.2) on an NVIDIA GeForce RTX 5050
   (7.96 GB VRAM, 7.0 GB cap) with 7.61 GB RAM and unbuffered Windows NVMe I/O
-  (FILE_FLAG_NO_BUFFERING). Includes Gate 3 -> Stage 4 FP16 offload ablation
-  (0.0% quantization recall drop), a zero-dependency Rust NVMe daemon (serve mode:
-  37.66 ms cold / 0.18 ms warm client RTT, N=10), an expanded N=30 real-file
-  retrieval ablation (BM25 MRR@10 0.690 vs BGE-small 0.639 vs raw LLM emb 0.444),
-  llama.cpp CUDA 13.5 RAG chat (113.6 tok/s E2E), and a controlled 30B sparse MoE
-  streaming audit (Qwen3-30B-A3B-UD-IQ2_XXS via BigMoeOnEdge v0.59.0).
+  (FILE_FLAG_NO_BUFFERING). Includes multi-seed Stage 4 FP16 ablation (N=3 seeds,
+  0/600 flips, 77.33 +- 2.36%), zero-dependency Rust NVMe daemon (serve mode:
+  37.66 ms cold / 0.18 ms warm RTT at N=10; 46.54 ms cold at N=30), N=30 retrieval
+  ablation (unboosted 0.50/0.50 RRF: 66.7% Hit@1, 0.717 MRR@10), N=30 end-to-end
+  CUDA QA (2/30 -> 18/30, 114.54 +- 3.39 tok/s), and a 30B MoE streaming audit.
 keywords:
   - llm-inference
   - nvme-streaming
