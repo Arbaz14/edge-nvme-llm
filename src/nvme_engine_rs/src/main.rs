@@ -5,6 +5,7 @@
 //! Usage:
 //!   nvme_engine bench <vectors.bin> <num_rows> <dim> [l1_cap]
 //!   nvme_engine topk  <vectors.bin> <num_rows> <dim> <query_csv> <top_k>
+//!   nvme_engine serve <vectors.bin> <num_rows> <dim> [l1_cap]  (persistent stdin/stdout daemon)
 
 use std::collections::{HashMap, VecDeque};
 use std::env;
@@ -12,6 +13,7 @@ use std::env;
 use std::fs::File;
 #[cfg(not(windows))]
 use std::io::{Read, Seek, SeekFrom};
+use std::io::{self, BufRead, Write};
 use std::time::Instant;
 
 const SECTOR_SIZE: usize = 4096;
@@ -259,6 +261,56 @@ fn main() {
                 .map(|(i, s)| format!("{{\"id\":{},\"score\":{:.4}}}", i, s))
                 .collect();
             println!("{{\"top\":[{}],\"nvme_reads\":{}}}", top.join(","), store.nvme_reads);
+        }
+        "serve" => {
+            let l1_cap: usize = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(num_rows);
+            let mut store = NvmeStore::new(path, num_rows, dim, l1_cap);
+            let stdin = io::stdin();
+            let mut stdout = io::stdout();
+            for line in stdin.lock().lines() {
+                let line = match line {
+                    Ok(l) => l,
+                    Err(_) => break,
+                };
+                let trimmed = line.trim();
+                if trimmed.is_empty() || trimmed == "quit" {
+                    break;
+                }
+                let mut parts = trimmed.split('\t');
+                let q_csv = parts.next().unwrap_or("");
+                let top_k: usize = parts.next().and_then(|s| s.parse().ok()).unwrap_or(3);
+                let q: Vec<f32> = q_csv.split(',').filter_map(|s| s.trim().parse().ok()).collect();
+                if q.len() != dim {
+                    writeln!(stdout, "{{\"error\":\"dim_mismatch\"}}").ok();
+                    stdout.flush().ok();
+                    continue;
+                }
+                let reads_before = store.nvme_reads;
+                let hits_before = store.l1_hits;
+                let t0 = Instant::now();
+                let mut scored: Vec<(usize, f32)> = Vec::with_capacity(num_rows);
+                for r in 0..num_rows {
+                    let row = store.get_row(r).expect("read failed");
+                    scored.push((r, dot(&row, &q)));
+                }
+                scored.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+                let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+                let top: Vec<String> = scored
+                    .into_iter()
+                    .take(top_k)
+                    .map(|(i, s)| format!("{{\"id\":{},\"score\":{:.4}}}", i, s))
+                    .collect();
+                writeln!(
+                    stdout,
+                    "{{\"top\":[{}],\"nvme_reads\":{},\"l1_hits\":{},\"elapsed_ms\":{:.3}}}",
+                    top.join(","),
+                    store.nvme_reads - reads_before,
+                    store.l1_hits - hits_before,
+                    elapsed_ms
+                )
+                .ok();
+                stdout.flush().ok();
+            }
         }
         _ => {
             eprintln!("Unknown command: {cmd}");

@@ -5,16 +5,18 @@ title: "Breaking the Consumer Memory Wall: Empirical Evaluation of Unbuffered NV
 authors:
   - family-names: Khan
     given-names: Arbaz
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-12-21
 license: MIT
 repository-code: "https://github.com/Arbaz14/edge-nvme-llm"
 url: "https://github.com/Arbaz14/edge-nvme-llm"
 abstract: >-
-  Seven-stage empirical systems study on an NVIDIA GeForce RTX 5050 (7.96 GB VRAM,
-  7.0 GB cap) with 7.61 GB RAM and unbuffered Windows NVMe I/O (FILE_FLAG_NO_BUFFERING).
-  Includes a zero-dependency Rust NVMe lookup engine (121.11 us cold read, 3.45x faster
-  than Python), BAAI/bge-small-en-v1.5 hybrid RRF retrieval (5/5 on messy PDFs/notes),
+  Seven-stage empirical technical report (v1.1) on an NVIDIA GeForce RTX 5050
+  (7.96 GB VRAM, 7.0 GB cap) with 7.61 GB RAM and unbuffered Windows NVMe I/O
+  (FILE_FLAG_NO_BUFFERING). Includes Gate 3 -> Stage 4 FP16 offload ablation
+  (0.0% quantization recall drop), a zero-dependency Rust NVMe daemon (serve mode:
+  37.66 ms cold / 0.18 ms warm client RTT, N=10), an expanded N=30 real-file
+  retrieval ablation (BM25 MRR@10 0.690 vs BGE-small 0.639 vs raw LLM emb 0.444),
   llama.cpp CUDA 13.5 RAG chat (113.6 tok/s E2E), and a controlled 30B sparse MoE
   streaming audit (Qwen3-30B-A3B-UD-IQ2_XXS via BigMoeOnEdge v0.59.0).
 keywords:

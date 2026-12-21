@@ -12,8 +12,9 @@
 
 - **113.6 tok/s end-to-end local RAG chat** (`Qwen2.5-3B-Instruct` Q4_K_M + Rust `nvme_engine.exe` + `llama-server.exe` CUDA 13.5) — **7.3× faster** than our Python `transformers` + `bitsandbytes` baseline (`15.5 tok/s`).
 - **131.56 ± 0.38 tok/s raw token generation** (`tg128`) and **3,716.01 ± 510.79 tok/s prompt processing** (`pp128`) on RTX 5050 via `llama-bench`.
-- **3.45× faster unbuffered NVMe reads in Rust** (`121.11 µs` vs Python's `417.89 µs`) using direct Win32 `FILE_FLAG_NO_BUFFERING` sector-aligned I/O with **zero external crates**.
-- **5/5 (100%) real-file retrieval** on messy PDFs + markdown notes (up from `2/5 = 40%` with raw LLM embeddings) using `BAAI/bge-small-en-v1.5` + near-duplicate chunk deduplication + source-aware BM25 + Reciprocal Rank Fusion (RRF).
+- **Zero-dependency Rust NVMe daemon (`serve` mode, `N=10`):** `136.09 ± 35.40 µs` avg cold unbuffered read (`FILE_FLAG_NO_BUFFERING`); persistent daemon cuts client RTT from **`73.72 ± 19.02 ms`** (spawn) to **`37.66 ± 8.37 ms` cold** (`l1=0`) and **`0.18 ± 0.03 ms` warm** (`l1=325`).
+- **Expanded `N=30` real-file retrieval ablation** (`325` dedup chunks across 4 notes + 2 messy PDFs): raw LLM embeddings scored **`0.444` MRR@10** (`56.7%` Hit@3), `BAAI/bge-small-en-v1.5` hit **`0.639` MRR@10** (`73.3%` Hit@3), and source-aware BM25 led at **`0.690` MRR@10** (`80.0%` Hit@3)—catching that our `N=5` pilot (`100%`) hid a harmful concise-note boost (`0.639 → 0.571`).
+- **Zero FP16/NVMe recall drop in Stage 4 ablation:** `0/200` flips across 3 fresh training runs (max abs FP16 error `<= 0.00084`), isolating Gate 3 (`85.0%`) → Stage 4 (`76.5%`) to training-run sampling variance.
 - **Real 30B MoE execution on 7.61 GB RAM / 8 GB VRAM:** Ran `Qwen3-30B-A3B-UD-IQ2_XXS.gguf` (`9.65 GiB`, 128 experts top-8) coherently via `BigMoeOnEdge v0.59.0` CUDA — and uncovered why decode stalled at **`1.05 tok/s`** despite a **`99.76%` GPU expert cache hit rate** (`558.47 MiB/token` redundant flash I/O in `cache off` streaming mode).
 
 ---
@@ -44,8 +45,8 @@ For full tensor layouts, three-wall physics equations, and storage/cache mechani
 | **Stage 3 (Gate 3)** | `experiments/gate3_proof.py` (`STATUS: PASS`, 500 unique facts) | Baseline: `0.0%` recall, loss `1.5500` (PPL `4.71`) vs **Ours: `85.0%` recall, loss `1.1358` (PPL `3.11`)** | `1.83 GB` | `1.37 GB` |
 | **Stage 4** | `src/runtime.py` (64 MB FP16 table on NVMe, unbuffered) | **`76.5%` recall** (200 facts), `57.0%` L1 hit rate (`798` hits / `602` cold reads, `306.4 µs` avg) | `0.014 GB` | `1.00 GB` |
 | **Stage 5** | `src/llm_chat.py` (4-bit `Qwen2.5-3B` NF4, 4 paraphrased private Qs) | Normal: `0/4` (`12.4 tok/s`) vs **Ours: `4/4` (`15.5 tok/s`, `75%` L1 hit rate)** | `1.98 GB` | `0.77 GB` |
-| **Stage 5b** | `src/ingest.py` (347 → 325 dedup chunks across messy PDFs + notes) | Raw LLM emb: `2/5` (40%) → **`bge-small` vector: `5/5` (100%)** · **Hybrid RRF: `5/5` (100%)** | `2.02 GB` | `1.16 GB` |
-| **Stage 6 (Rust)** | `src/nvme_engine_rs` (`325 × 384` FP16, `FILE_FLAG_NO_BUFFERING`) | **`121.11 µs`** avg cold read (**3.45× faster** than Python's `417.89 µs`), `39.97 ms` 2-pass | — | Tiny (<5 MB) |
+| **Stage 5b** | `src/ingest.py` (`325` dedup chunks, 6 docs) | Pilot `N=5`: `5/5` (`bge-small`/RRF) · **Expanded `N=30`: `BM25 0.690` / `RRF 0.648` / `BGE 0.639` / `raw LLM 0.444` MRR@10** | `2.02 GB` | `1.16 GB` |
+| **Stage 6 (Rust)** | `src/nvme_engine_rs` (`N=10`, `serve` daemon) | `136.09 ± 35.40 µs` cold read · **`37.66 ± 8.37 ms` cold** / **`0.18 ± 0.03 ms` warm RTT** (vs `73.72 ms` spawn) | — | Tiny (<5 MB) |
 | **Stage 6 (E2E)** | `src/fast_chat.py` (`nvme_engine.exe` + `llama-server.exe` CUDA 13.5) | **`113.6 tok/s` E2E** (`131.56 tok/s` `tg128`), `216.8 ms` Rust NVMe scan (`325` reads) | ~`2.4 GB` | `0 MB` emb VRAM |
 | **Stage 7 (30B MoE)** | `BigMoeOnEdge v0.59.0` + `Qwen3-30B-A3B-UD-IQ2_XXS` (`9.65 GiB`) | **`1.060 tok/s`** (`0.87 GB` free RAM, `97.36%` hit) vs **`1.045 tok/s`** (`2.31 GB` free RAM, **`99.76%` hit**, prefill **3.7× faster**: `1.1 → 4.1 tok/s`) | `~6.1 GB` (`4.83 GB` cache) | `14.2 MiB` → `3.52 GB` free |
 
