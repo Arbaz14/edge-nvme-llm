@@ -1,0 +1,31 @@
+# Model weights and binary caches
+models/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Python / build artifacts
+__pycache__/
+*.pyc
+.venv/
+.venv_pytorch/
+pip_cache/
+src/nvme_engine_rs/target/
+*.exe
+*.dll
+*.zip
+*.tar.gz
+
+# Secrets & local configs
+.env
+.env.*
+*.key
+*.pem
+
+# Personal data / local runtime state
+product/store/
+store/
+*.log

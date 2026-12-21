@@ -1,0 +1,8 @@
+Project Apollo-417 uses catalyst Zircon-88 in sector North-9.
+Project Orion-X7 uses catalyst Neutron-42 in sector South-3.
+Project Neptune-9 uses catalyst Plasma-99 in sector East-7.
+Your local GPU is an NVIDIA GeForce RTX 5050 with 8 GB VRAM (7.0 GB enforced cap).
+Your system RAM cap for this runtime is 5.0 GB.
+The NVMe memory table reads cold vectors directly from disk using Windows FILE_FLAG_NO_BUFFERING.
+Gate 3 proved that a 3-token context hash external memory beats a standard 2-layer transformer baseline (85% vs 0% recall).
+Stage 4 wrapped the memory table into a runnable runtime with an L1 LRU RAM cache and async prefetch.

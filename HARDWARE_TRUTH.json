@@ -1,0 +1,25 @@
+{
+  "timestamp": 1796928948,
+  "platform_detected": "Windows with WSL-like layer",
+  "measured": {
+    "ram_total_gb": 7.61,
+    "ram_usable_gb": 7.16,
+    "gpu_total_vram_gb": 7.96,
+    "gpu_model": "NVIDIA GeForce RTX 5050",
+    "gpu_architecture": "Blackwell B200"
+  },
+  "enforced_constraints": {
+    "ram_cap_gb": 5.0,
+    "vram_cap_gb": 7.0,
+    "nvme_seq_bw_gb_s": [3.5, 5.5],
+    "nvme_rand_bw_gb_s": [2.0, 4.0]
+  },
+  "nvme_measurement_note": "Real uncached NVMe measurements from D: drive: 4KB QD1=66.8 us, 64KB QD1=186 us, 512KB QD1=1.14 GB/s",
+  "nvme_real_uncached": {
+    "4kb_qd1_latency_us": 66.8,
+    "64kb_qd1_latency_us": 186.0,
+    "512kb_qd1_bw_gb_s": 1.14
+  },
+  "vram_bandwidth_gb_s": 320,
+  "fp4_tensor_core_support": true
+}
