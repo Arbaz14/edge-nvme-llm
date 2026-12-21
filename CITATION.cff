@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, benchmarks, or technical report, please cite it as below."
+type: software
+title: "Breaking the Consumer Memory Wall: Empirical Evaluation of Unbuffered NVMe-Backed Conditional Memory, Hybrid Retrieval, and Sparse MoE Streaming on 8 GB Hardware"
+authors:
+  - family-names: Khan
+    given-names: Arbaz
+version: 1.0.0
+date-released: 2026-12-21
+license: MIT
+repository-code: "https://github.com/Arbaz14/edge-nvme-llm"
+url: "https://github.com/Arbaz14/edge-nvme-llm"
+abstract: >-
+  Seven-stage empirical systems study on an NVIDIA GeForce RTX 5050 (7.96 GB VRAM,
+  7.0 GB cap) with 7.61 GB RAM and unbuffered Windows NVMe I/O (FILE_FLAG_NO_BUFFERING).
+  Includes a zero-dependency Rust NVMe lookup engine (121.11 us cold read, 3.45x faster
+  than Python), BAAI/bge-small-en-v1.5 hybrid RRF retrieval (5/5 on messy PDFs/notes),
+  llama.cpp CUDA 13.5 RAG chat (113.6 tok/s E2E), and a controlled 30B sparse MoE
+  streaming audit (Qwen3-30B-A3B-UD-IQ2_XXS via BigMoeOnEdge v0.59.0).
+keywords:
+  - llm-inference
+  - nvme-streaming
+  - mixture-of-experts
+  - rag
+  - rust
+  - edge-ai
+  - consumer-gpu

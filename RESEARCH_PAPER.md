@@ -1,9 +1,9 @@
 # Breaking the Consumer Memory Wall: Empirical Evaluation of Unbuffered NVMe-Backed Conditional Memory, Hybrid Retrieval, and Sparse MoE Streaming on 8 GB Hardware
 
-**Arbaz Khan** (Lead Author)  
-**Gemini Neon** (Research & Engineering Assistant)  
-*Independent Systems & ML Research · December 2026*  
-*Code & Verified Checkpoints:* `https://github.com/Arbaz14/edge-nvme-llm`
+**Arbaz Khan**  
+*Independent Systems & ML Research · Empirical Technical Report · December 2026*  
+*Code & Verified Checkpoints:* https://github.com/Arbaz14/edge-nvme-llm  
+*Research & Engineering Assistance:* Gemini Neon (AI assistant; disclosed per academic authorship policy)
 
 ---
 
@@ -147,8 +147,9 @@ On a strictly capped **RTX 5050 (`7.0 GB` VRAM) + `7.61 GB` RAM Windows PC**, de
 
 ---
 
-## References & Reproducibility
+## 7. Citation & Reproducibility
 - Gate 3 SHA256 (`experiments/gate3_proof.py`): `5eea7ddd90a1abcee511dddadeb52ab10bf62d38b7afcc1521d800bc43b6f245`
 - Full artifact hashes: `checkpoints/SHA256SUMS.txt`
 - Upstream engines & models referenced: `ggml-org/llama.cpp` (`b13550`), `Helldez/BigMoeOnEdge` (`v0.59.0`), `BAAI/bge-small-en-v1.5`, `Qwen/Qwen2.5-3B-Instruct-GGUF`, `unsloth/Qwen2.5-3B-Instruct-bnb-4bit`, `unsloth/Qwen3-30B-A3B-GGUF`.
-- *Acknowledgment:* Engineering execution, automated benchmarking, Rust/Python implementation, and manuscript preparation were assisted by **Gemini Neon**.
+- *How to cite:* See `CITATION.cff` in the repository root.
+- *Acknowledgments:* Engineering execution, automated benchmarking, Rust/Python implementation, and manuscript preparation were assisted by **Gemini Neon** (AI assistant). All experimental runs, hardware measurements, and final publication decisions were performed under the direction of the author.

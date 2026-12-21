@@ -2,7 +2,7 @@
 
 **Breaking the consumer memory wall on an 8 GB VRAM / 7.61 GB RAM Windows PC — combining unbuffered NVMe conditional memory, zero-dependency Rust storage I/O, hybrid semantic retrieval, `llama.cpp` CUDA inference, and empirical 30B MoE streaming.**
 
-> **Authors:** **Arbaz Khan** (Lead Author) · **Gemini Neon** (Research & Engineering Assistant)  
+> **Author:** **Arbaz Khan** *(Research & Engineering Assistance: Gemini Neon)*  
 > **Hardware Baseline:** NVIDIA GeForce RTX 5050 (`sm_120`, 7.96 GB VRAM · **7.0 GB cap**), 7.61 GB System RAM (**5.0 GB cap**), Consumer NVMe SSD (`D:\`), Windows 11  
 > **Paper:** Read the full empirical systems paper in **[RESEARCH_PAPER.md](RESEARCH_PAPER.md)**.
 
@@ -57,7 +57,9 @@ For full tensor layouts, three-wall physics equations, and storage/cache mechani
 
 ```text
 edge-nvme-llm/
-├── RESEARCH_PAPER.md             # Formal empirical paper (Arbaz Khan & Gemini Neon)
+├── RESEARCH_PAPER.md             # Full empirical technical report (Arbaz Khan)
+├── CITATION.cff                  # Machine-readable citation metadata (GitHub / Zenodo / Scholar)
+├── paper/Edge-NVMe-LLM-Paper.pdf # Print-ready PDF preprint for Zenodo / arXiv / OSF
 ├── ARCHITECTURE.md               # Deep-dive system & storage architecture
 ├── REPRODUCE.md                  # Step-by-step Windows + RTX 5050 reproduction guide
 ├── HARDWARE_TRUTH.json           # Measured machine specs & enforced caps
